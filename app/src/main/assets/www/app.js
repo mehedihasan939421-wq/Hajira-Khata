@@ -120,9 +120,9 @@ function regTable(screen) {
   }
   h += '<thead><tr><th class="r1" rowspan="2">রোল নং</th><th class="r2" rowspan="2">শিক্ষার্থীর নাম</th><th colspan="31">মাসের তারিখ</th><th colspan="4">মাসিক হিসাব</th></tr><tr>';
   for (d = 1; d <= 31; d++) {
-    if (d > n) { h += '<th class="dh x">' + bn(d) + '</th>'; continue; }
+    if (d > n) { h += '<th class="dh x">' + bn(d) + '<span class="wl">&nbsp;</span></th>'; continue; }
     var t = holType(sh, d);
-    h += '<th class="dh' + (t ? ' hol-' + t : '') + '" data-d="' + d + '">' + bn(d) + '</th>';
+    h += '<th class="dh' + (t ? ' hol-' + t : '') + '" data-d="' + d + '">' + bn(d) + '<span class="wl">' + WD[new Date(y, m, d).getDay()] + '</span></th>';
   }
   h += '<th class="sm">উপস্থিত</th><th class="sm">অনুপস্থিত</th><th class="sm">মোট কার্যদিবস</th><th class="sm">উপস্থিতির হার</th></tr></thead><tbody>';
   function dayCells(sid) {
@@ -489,19 +489,19 @@ function setSig(who, v) {
 
 /* ---------- PDF / প্রিন্ট / শেয়ার ---------- */
 var PRINT_CSS = '@page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-  'body{margin:0;font-family:"Noto Sans Bengali","Kalpurush","SolaimanLipi",sans-serif;color:#000;font-size:10px}' +
+  'body{margin:0;font-family:"Noto Sans Bengali","Kalpurush","SolaimanLipi",sans-serif;color:#000;font-size:10px;padding:10mm 11mm 6mm}' +
   'h1{text-align:center;font-size:19px;margin:0 0 6px;font-weight:800}' +
   '.meta{display:flex;gap:14px;font-size:11px;margin:5px 0;font-weight:600}.meta div{display:flex;align-items:baseline;gap:4px;white-space:nowrap}' +
   '.meta b{flex:1;border-bottom:1px dotted #444;min-height:14px;font-weight:600;padding:0 4px;overflow:hidden}' +
   'table.pt{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6px}' +
   'table.pt th,table.pt td{border:.8px solid #000;text-align:center;padding:0;overflow:hidden}' +
   'table.pt thead{display:table-header-group}table.pt tr{page-break-inside:avoid}' +
-  'table.pt th{background:#f1f1f1;font-size:8.5px;line-height:1.15;padding:2px 0}' +
+  'table.pt th{background:#f1f1f1;font-size:8.5px;line-height:1.15;padding:2px 0}.wl{display:block;font-size:7px;font-weight:600}' +
   'table.pt td{height:17px;font-size:10px;font-weight:700}table.pt td.r2{text-align:left;padding-left:4px}table.pt td.nm{text-align:left;padding-left:4px;white-space:nowrap;font-weight:600;font-size:10px}' +
   '.m-উ{color:#0a7a3b}.m-অ{color:#c00}.m-ছ{color:#1d4fc2}' +
   'td.h-w,td.h-g{background:#d6d6d6}td.x{background:repeating-linear-gradient(135deg,#fff 0,#fff 2px,#999 2px,#999 3px)}' +
   '.note{font-size:9.5px;margin:6px 0 0}.sg{display:flex;justify-content:space-between;margin-top:18px;font-size:12px;page-break-inside:avoid}' +
-  '.sb{text-align:left}.dl{display:inline-block;min-width:200px;border-bottom:1px dotted #000;text-align:center;height:34px;vertical-align:bottom;margin-left:4px}.dl img{max-height:32px;max-width:190px}.sn{margin-top:2px;font-size:11px;text-align:right;padding-right:6px}';
+  '.sb{display:grid;grid-template-columns:auto 200px;column-gap:4px;align-items:end}.dl{display:inline-block;min-width:200px;border-bottom:1px dotted #000;text-align:center;height:34px;vertical-align:bottom;margin-left:0}.dl img{max-height:32px;max-width:190px}.sn{grid-column:2;margin-top:3px;font-size:11px;text-align:center}';
 function printDoc() {
   var i = info(), v = function (x) { return x ? esc(x) : ''; };
   var sigT = teacher().sig ? '<img src="' + teacher().sig + '">' : '';

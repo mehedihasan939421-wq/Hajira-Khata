@@ -80,3 +80,6 @@ table.pt td.blank{cursor:pointer}
 .dots small{color:#9fb0aa;font-size:11px;font-weight:500}
 .sig input{width:100%;border:0;border-bottom:1.5px dotted #444;background:transparent;padding:6px 2px;font:inherit;outline:none;margin-top:4px;color:#0b2a6b}
 .actions .btn{padding:10px 8px;font-size:13px;flex:1 1 30%}
+.wl{display:block;font-size:10px;font-weight:600;color:#333;margin-top:1px}
+table.pt th.dh.hol-g .wl,table.pt th.dh.hol-w .wl{color:#000}
+.sig input{text-align:center}
