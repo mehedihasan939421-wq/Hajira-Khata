@@ -119,7 +119,7 @@ public class MainActivity extends Activity {
     private void startExport(String html, final String name, final String mode) {
         toast("PDF তৈরি হচ্ছে, একটু অপেক্ষা করুন...");
         printWeb = new WebView(this);
-        printWeb.getSettings().setJavaScriptEnabled(false);
+        printWeb.getSettings().setJavaScriptEnabled(true); // শুধু নিজের তৈরি হাজিরার পাতা ভাগ করার জন্য
         printWeb.setWebViewClient(new WebViewClient() {
             private boolean done = false;
 
@@ -132,15 +132,29 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 if (done) return;
                 done = true;
-                handler.postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        process(name, mode);
-                    }
-                }, 1200);
+                waitReady(name, mode, 0);
             }
         });
         printWeb.loadDataWithBaseURL("https://appassets.androidplatform.net/", html, "text/html", "UTF-8", null);
+    }
+
+    // পাতা ভাগ শেষ হওয়া পর্যন্ত অপেক্ষা (সর্বোচ্চ প্রায় ৮ সেকেন্ড)
+    private void waitReady(final String name, final String mode, final int tries) {
+        printWeb.evaluateJavascript("document.body ? document.body.getAttribute('data-ready') : null", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String v) {
+                if ("\"1\"".equals(v) || tries >= 32) {
+                    process(name, mode);
+                } else {
+                    handler.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            waitReady(name, mode, tries + 1);
+                        }
+                    }, 250);
+                }
+            }
+        });
     }
 
     private void process(String name, String mode) {
