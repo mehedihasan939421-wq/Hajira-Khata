@@ -528,8 +528,9 @@ function printDoc() {
   var sigH = i.headSig ? '<img src="' + i.headSig + '">' : '';
   return '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>হাজিরা খাতা</title><style>' + PRINT_CSS + '</style></head><body>' +
     '<h1>প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের দৈনিক হাজিরা</h1>' +
-    '<div class="meta"><div class="g">বিদ্যালয়ের নাম <b>' + v(i.school) + '</b></div><div>ইউনিয়ন <b>' + v(i.union) + '</b></div><div>উপজেলা <b>' + v(i.upazila) + '</b></div><div>জেলা <b>' + v(i.district) + '</b></div></div>' +
-    '<div class="meta"><div>মাস <b>' + MONTHS[i.month] + '</b></div><div>শ্রেণি <b>' + CLASSES[i.cls] + '</b></div><div>সন <b>' + bn(i.year) + '</b></div></div>' +
+    '<div class="meta"><div class="g">বিদ্যালয়ের নাম <b>' + v(i.school) + '</b></div></div>' +
+    '<div class="meta"><div class="g">ইউনিয়ন <b>' + v(i.union) + '</b></div><div class="g">উপজেলা <b>' + v(i.upazila) + '</b></div><div class="g">জেলা <b>' + v(i.district) + '</b></div></div>' +
+    '<div class="meta"><div>মাস <b>' + MONTHS[i.month] + '</b></div><div>শ্রেণি <b>' + CLASSES[i.cls] + '</b></div><div>সন <b>' + bn(i.year) + ' ইং</b></div></div>' +
     regTable(false) +
     '<div class="note">চিহ্ন: উ = উপস্থিত &nbsp; অ = অনুপস্থিত &nbsp; ছ = ছুটি। &nbsp; মাসে যে তারিখ নেই, সে ঘরে দাগ দিন। ছুটির দিন ধূসর রঙে চিহ্নিত।</div>' +
     '<div class="sg"><div class="sb">শ্রেণির শিক্ষকের স্বাক্ষর<span class="dl">' + sigT + '</span><div class="sn">' + esc(teacher().name) + '</div></div>' +
