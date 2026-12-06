@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b6b4f">
+<title>ডিজিটাল হাজিরা খাতা</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo">হা</div>
+  <div>
+    <h1>ডিজিটাল হাজিরা খাতা</h1>
+    <p>প্রাথমিক বিদ্যালয়ের দৈনিক হাজিরা</p>
+  </div>
+</header>
+
+<main>
+  <section class="card reg" id="info">
+    <div class="regtitle">দৈনিক হাজিরা খাতা</div>
+    <div class="grid">
+      <label class="fld wide"><span>বিদ্যালয়ের নাম</span><input id="f-school" type="text" placeholder="..........................." autocomplete="off"></label>
+      <label class="fld"><span>ইউনিয়ন</span><input id="f-union" type="text" placeholder="..........." autocomplete="off"></label>
+      <label class="fld"><span>উপজেলা</span><input id="f-upazila" type="text" placeholder="..........." autocomplete="off"></label>
+      <label class="fld"><span>জেলা</span><input id="f-district" type="text" placeholder="..........." autocomplete="off"></label>
+      <label class="fld"><span>মাস</span><select id="f-month"></select></label>
+      <label class="fld"><span>শ্রেণি</span><select id="f-cls"></select></label>
+      <label class="fld"><span>সন</span><select id="f-year"></select></label>
+    </div>
+  </section>
+
+  <section class="actions">
+    <button class="btn pri" id="b-add">শিক্ষার্থী যোগ করুন</button>
+    <button class="btn" id="b-edit">তথ্য সম্পাদনা করুন</button>
+    <button class="btn grn" id="b-day">হাজিরা দিন</button>
+    <button class="btn grn2" id="b-all">সকলকে উপস্থিত করুন</button>
+    <button class="btn" id="b-hist">পূর্বের হাজিরা দেখুন</button>
+  </section>
+
+  <section class="card tablecard">
+    <div id="stats" class="stats"></div>
+    <div class="legend"><span class="lg m-উ">উ</span> উপস্থিত <span class="lg m-অ">অ</span> অনুপস্থিত <span class="lg m-ছ">ছ</span> ছুটি <span class="lg hw"></span> সাপ্তাহিক ছুটি <span class="lg hg"></span> সরকারি ছুটি</div>
+    <div class="tw" id="tw"></div>
+    <div class="hint">ঘরে চাপ দিয়ে হাজিরা দিন। তারিখে চাপ দিয়ে ছুটি চিহ্নিত করুন। শিক্ষার্থীর নামে চাপ দিয়ে সংশোধন করুন।</div>
+  </section>
+
+  <section class="card sign">
+    <div class="sgrid">
+      <div class="sbox">
+        <div class="sl">শ্রেণি শিক্ষক</div>
+        <input id="f-teacher" type="text" placeholder="শিক্ষকের নাম" autocomplete="off">
+        <div class="simg" id="sig-t"></div>
+        <button class="btn sm" id="b-sig-t">স্বাক্ষর দিন</button>
+      </div>
+      <div class="sbox">
+        <div class="sl">প্রধান শিক্ষক</div>
+        <input id="f-head" type="text" placeholder="প্রধান শিক্ষকের নাম" autocomplete="off">
+        <div class="simg" id="sig-h"></div>
+        <button class="btn sm" id="b-sig-h">স্বাক্ষর দিন</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="actions bottom">
+    <button class="btn pri" id="b-save">তথ্য সেভ করুন</button>
+    <button class="btn red" id="b-pdf">PDF ডাউনলোড করুন</button>
+    <button class="btn" id="b-print">প্রিন্ট করুন</button>
+    <button class="btn" id="b-share">শেয়ার করুন</button>
+  </section>
+</main>
+
+<div id="modalRoot"></div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
