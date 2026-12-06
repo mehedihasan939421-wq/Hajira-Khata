@@ -109,41 +109,41 @@ function markAll(day, overwrite) {
   return c;
 }
 
-/* ---------- টেবিল (স্ক্রিন ও PDF উভয়ের জন্য) ---------- */
-function tableHtml(print) {
-  var y = info().year, m = info().month, n = daysIn(y, m), sh = sheet(false), list = sorted(), W = workDays(sh, n);
-  var h = '<table class="att' + (print ? ' print' : '') + '"><thead><tr>';
-  h += '<th class="sc r1">রোল</th><th class="sc r2">শিক্ষার্থীর নাম</th>';
-  var d;
-  for (d = 1; d <= 31; d++) {
-    if (d > n) { h += '<th class="dh x"><b>' + bn(d) + '</b><i>-</i></th>'; continue; }
-    var t = holType(sh, d);
-    h += '<th class="dh' + (t ? ' hol-' + t : '') + '" data-d="' + d + '"><b>' + bn(d) + '</b><i>' + WD[new Date(y, m, d).getDay()] + '</i></th>';
+/* ---------- হাজিরা টেবিল (স্ক্রিন ও PDF উভয়ের জন্য এক ছাঁচ) ---------- */
+function regTable(screen) {
+  var y = info().year, m = info().month, n = daysIn(y, m), sh = sheet(false), list = sorted(), W = workDays(sh, n), d;
+  var h = '<table class="pt' + (screen ? ' scr' : '') + '">';
+  if (!screen) {
+    h += '<colgroup><col style="width:4.6%"><col style="width:16.5%">';
+    for (d = 1; d <= 31; d++) h += '<col style="width:1.85%">';
+    h += '<col style="width:5.3%"><col style="width:5.6%"><col style="width:5.6%"><col style="width:5.4%"></colgroup>';
   }
-  h += '<th class="sm">মোট উপস্থিত</th><th class="sm">মোট অনুপস্থিত</th><th class="sm">মোট কার্যদিবস</th><th class="sm">উপস্থিতির হার</th></tr></thead><tbody>';
-  var colP = [], colA = [];
-  for (d = 0; d <= 31; d++) { colP[d] = 0; colA[d] = 0; }
+  h += '<thead><tr><th class="r1" rowspan="2">রোল নং</th><th class="r2" rowspan="2">শিক্ষার্থীর নাম</th><th colspan="31">মাসের তারিখ</th><th colspan="4">মাসিক হিসাব</th></tr><tr>';
+  for (d = 1; d <= 31; d++) {
+    if (d > n) { h += '<th class="dh x">' + bn(d) + '</th>'; continue; }
+    var t = holType(sh, d);
+    h += '<th class="dh' + (t ? ' hol-' + t : '') + '" data-d="' + d + '">' + bn(d) + '</th>';
+  }
+  h += '<th class="sm">উপস্থিত</th><th class="sm">অনুপস্থিত</th><th class="sm">মোট কার্যদিবস</th><th class="sm">উপস্থিতির হার</th></tr></thead><tbody>';
+  function dayCells(sid) {
+    var c = '';
+    for (var k = 1; k <= 31; k++) {
+      if (k > n) { c += '<td class="c x"></td>'; continue; }
+      var t = holType(sh, k);
+      if (t) { c += '<td class="c h-' + t + '"></td>'; continue; }
+      var mk = sid ? getMark(sh, sid, k) : '';
+      c += '<td class="c' + (mk ? ' m-' + mk : '') + '"' + (screen && sid ? ' data-s="' + sid + '" data-d="' + k + '"' : '') + '>' + mk + '</td>';
+    }
+    return c;
+  }
   list.forEach(function (s) {
-    h += '<tr><td class="sc r1">' + esc(bn(s.roll)) + '</td><td class="sc r2 nm" data-sid="' + s.id + '">' + esc(s.name) + '</td>';
-    for (d = 1; d <= 31; d++) {
-      if (d > n) { h += '<td class="c x"></td>'; continue; }
-      var t = holType(sh, d);
-      if (t) { h += '<td class="c h-' + t + '"></td>'; continue; }
-      var mk = getMark(sh, s.id, d);
-      if (mk === 'উ') colP[d]++; else if (mk === 'অ') colA[d]++;
-      h += '<td class="c' + (mk ? ' m-' + mk : '') + '" data-s="' + s.id + '" data-d="' + d + '">' + mk + '</td>';
-    }
     var r = calc(sh, s.id, n);
-    h += '<td class="s pc">' + bn(r.p) + '</td><td class="s">' + bn(r.a) + '</td><td class="s">' + bn(W) + '</td><td class="s pc">' + bn(pct(r.p, W)) + '%</td></tr>';
+    h += '<tr><td class="r1">' + esc(bn(s.roll)) + '</td><td class="r2 nm"' + (screen ? ' data-sid="' + s.id + '"' : '') + '>' + esc(s.name) + '</td>' + dayCells(s.id) +
+      '<td class="s">' + bn(r.p) + '</td><td class="s">' + bn(r.a) + '</td><td class="s">' + bn(W) + '</td><td class="s">' + bn(pct(r.p, W)) + '%</td></tr>';
   });
-  [['মোট উপস্থিত', colP], ['মোট অনুপস্থিত', colA]].forEach(function (row) {
-    h += '<tr class="tot"><td class="sc r1"></td><td class="sc r2">' + row[0] + '</td>';
-    for (d = 1; d <= 31; d++) {
-      var t = d <= n ? holType(sh, d) : 'x';
-      h += '<td class="c ' + (t ? (t === 'x' ? 'x' : 'h-' + t) : '') + '">' + (!t ? bn(row[1][d]) : '') + '</td>';
-    }
-    h += '<td class="s" colspan="4"></td></tr>';
-  });
+  for (var i = list.length; i < 25; i++) {
+    h += '<tr><td class="r1 blank"' + (screen ? ' data-add="1"' : '') + '></td><td class="r2 blank"' + (screen ? ' data-add="1"' : '') + '></td>' + dayCells(null) + '<td class="s"></td><td class="s"></td><td class="s"></td><td class="s"></td></tr>';
+  }
   return h + '</tbody></table>';
 }
 
@@ -163,21 +163,13 @@ function render() {
   $('#f-teacher').value = teacher().name;
   $('#f-head').value = i.head;
   sigView('#sig-t', teacher().sig); sigView('#sig-h', i.headSig);
-  $('#b-sig-t').textContent = teacher().sig ? 'স্বাক্ষর বদলান' : 'স্বাক্ষর দিন';
-  $('#b-sig-h').textContent = i.headSig ? 'স্বাক্ষর বদলান' : 'স্বাক্ষর দিন';
 
   var tw = $('#tw'), sl = tw.scrollLeft, st = tw.scrollTop;
-  var n = daysIn(i.year, i.month), sh = sheet(false), W = workDays(sh, n);
-  $('#stats').innerHTML = '<span class="chip">' + esc(CLASSES[i.cls]) + ' শ্রেণি</span><span class="chip">শিক্ষার্থী: ' + bn(studs().length) + ' জন</span><span class="chip">মোট কার্যদিবস: ' + bn(W) + '</span><span class="chip">ছুটির দিন: ' + bn(n - W) + '</span>';
-  if (!studs().length) {
-    tw.innerHTML = '<div class="empty">এই শ্রেণিতে এখনও কোনো শিক্ষার্থী নেই।<br>উপরের <b>“শিক্ষার্থী যোগ করুন”</b> বাটনে চাপ দিন।</div>';
-  } else {
-    tw.innerHTML = tableHtml(false);
-    tw.scrollLeft = sl; tw.scrollTop = st;
-  }
+  tw.innerHTML = regTable(true);
+  tw.scrollLeft = sl; tw.scrollTop = st;
 }
 function sigView(sel, src) {
-  $(sel).innerHTML = src ? '<img alt="স্বাক্ষর" src="' + src + '">' : 'স্বাক্ষর নেই';
+  $(sel).innerHTML = src ? '<img alt="স্বাক্ষর" src="' + src + '">' : '<small>স্বাক্ষর দিতে চাপুন</small>';
 }
 
 /* ---------- টোস্ট, মডাল, পপ-ওভার ---------- */
@@ -256,6 +248,7 @@ $('#tw').addEventListener('click', function (ev) {
     ]);
     return;
   }
+  if (ev.target.closest('td[data-add]')) { addStudentModal(); return; }
   var nm = ev.target.closest('td.nm');
   if (nm) editStudent(nm.getAttribute('data-sid'));
 });
@@ -504,38 +497,11 @@ var PRINT_CSS = '@page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webki
   'table.pt th,table.pt td{border:.8px solid #000;text-align:center;padding:0;overflow:hidden}' +
   'table.pt thead{display:table-header-group}table.pt tr{page-break-inside:avoid}' +
   'table.pt th{background:#f1f1f1;font-size:8.5px;line-height:1.15;padding:2px 0}' +
-  'table.pt td{height:17px;font-size:10px;font-weight:700}table.pt td.nm{text-align:left;padding-left:4px;white-space:nowrap;font-weight:600;font-size:10px}' +
+  'table.pt td{height:17px;font-size:10px;font-weight:700}table.pt td.r2{text-align:left;padding-left:4px}table.pt td.nm{text-align:left;padding-left:4px;white-space:nowrap;font-weight:600;font-size:10px}' +
   '.m-উ{color:#0a7a3b}.m-অ{color:#c00}.m-ছ{color:#1d4fc2}' +
   'td.h-w,td.h-g{background:#d6d6d6}td.x{background:repeating-linear-gradient(135deg,#fff 0,#fff 2px,#999 2px,#999 3px)}' +
   '.note{font-size:9.5px;margin:6px 0 0}.sg{display:flex;justify-content:space-between;margin-top:18px;font-size:12px;page-break-inside:avoid}' +
   '.sb{text-align:left}.dl{display:inline-block;min-width:200px;border-bottom:1px dotted #000;text-align:center;height:34px;vertical-align:bottom;margin-left:4px}.dl img{max-height:32px;max-width:190px}.sn{margin-top:2px;font-size:11px;text-align:right;padding-right:6px}';
-function printTable() {
-  var y = info().year, m = info().month, n = daysIn(y, m), sh = sheet(false), list = sorted(), W = workDays(sh, n), d;
-  var h = '<table class="pt"><colgroup><col style="width:4.6%"><col style="width:16.5%">';
-  for (d = 1; d <= 31; d++) h += '<col style="width:1.85%">';
-  h += '<col style="width:5.3%"><col style="width:5.6%"><col style="width:5.6%"><col style="width:5.4%"></colgroup>';
-  h += '<thead><tr><th rowspan="2">রোল নং</th><th rowspan="2">শিক্ষার্থীর নাম</th><th colspan="31">মাসের তারিখ</th><th colspan="4">মাসিক হিসাব</th></tr><tr>';
-  for (d = 1; d <= 31; d++) h += '<th>' + bn(d) + '</th>';
-  h += '<th>উপস্থিত</th><th>অনুপস্থিত</th><th>মোট কার্যদিবস</th><th>উপস্থিতির হার</th></tr></thead><tbody>';
-  function dayCells(sid) {
-    var c = '';
-    for (var k = 1; k <= 31; k++) {
-      if (k > n) { c += '<td class="x"></td>'; continue; }
-      var t = holType(sh, k);
-      if (t) { c += '<td class="h-' + t + '"></td>'; continue; }
-      var mk = sid ? getMark(sh, sid, k) : '';
-      c += '<td' + (mk ? ' class="m-' + mk + '"' : '') + '>' + mk + '</td>';
-    }
-    return c;
-  }
-  list.forEach(function (s) {
-    var r = calc(sh, s.id, n);
-    h += '<tr><td>' + esc(bn(s.roll)) + '</td><td class="nm">' + esc(s.name) + '</td>' + dayCells(s.id) +
-      '<td>' + bn(r.p) + '</td><td>' + bn(r.a) + '</td><td>' + bn(W) + '</td><td>' + bn(pct(r.p, W)) + '%</td></tr>';
-  });
-  for (var i = list.length; i < 25; i++) h += '<tr><td></td><td class="nm"></td>' + dayCells(null) + '<td></td><td></td><td></td><td></td></tr>';
-  return h + '</tbody></table>';
-}
 function printDoc() {
   var i = info(), v = function (x) { return x ? esc(x) : ''; };
   var sigT = teacher().sig ? '<img src="' + teacher().sig + '">' : '';
@@ -544,7 +510,7 @@ function printDoc() {
     '<h1>প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের দৈনিক হাজিরা</h1>' +
     '<div class="meta"><div style="flex:2.4">বিদ্যালয়ের নাম <b>' + v(i.school) + '</b></div><div style="flex:1.2">ইউনিয়ন <b>' + v(i.union) + '</b></div><div style="flex:1.2">উপজেলা <b>' + v(i.upazila) + '</b></div><div style="flex:1.2">জেলা <b>' + v(i.district) + '</b></div></div>' +
     '<div class="meta"><div style="flex:1">মাস <b>' + MONTHS[i.month] + '</b></div><div style="flex:1">শ্রেণি <b>' + CLASSES[i.cls] + '</b></div><div style="flex:1">সন <b>' + bn(i.year) + '</b></div></div>' +
-    printTable() +
+    regTable(false) +
     '<div class="note">চিহ্ন: উ = উপস্থিত &nbsp; অ = অনুপস্থিত &nbsp; ছ = ছুটি। &nbsp; মাসে যে তারিখ নেই, সে ঘরে দাগ দিন। ছুটির দিন ধূসর রঙে চিহ্নিত।</div>' +
     '<div class="sg"><div class="sb">শ্রেণির শিক্ষকের স্বাক্ষর<span class="dl">' + sigT + '</span><div class="sn">' + esc(teacher().name) + '</div></div>' +
     '<div class="sb">প্রধান শিক্ষকের স্বাক্ষর<span class="dl">' + sigH + '</span><div class="sn">' + esc(i.head) + '</div></div></div></body></html>';

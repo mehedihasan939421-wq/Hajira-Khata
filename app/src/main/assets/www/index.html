@@ -17,19 +17,6 @@
 </header>
 
 <main>
-  <section class="card reg" id="info">
-    <div class="regtitle">প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের দৈনিক হাজিরা</div>
-    <div class="grid">
-      <label class="fld wide"><span>বিদ্যালয়ের নাম</span><input id="f-school" type="text" placeholder="..........................." autocomplete="off"></label>
-      <label class="fld"><span>ইউনিয়ন</span><input id="f-union" type="text" placeholder="..........." autocomplete="off"></label>
-      <label class="fld"><span>উপজেলা</span><input id="f-upazila" type="text" placeholder="..........." autocomplete="off"></label>
-      <label class="fld"><span>জেলা</span><input id="f-district" type="text" placeholder="..........." autocomplete="off"></label>
-      <label class="fld"><span>মাস</span><select id="f-month"></select></label>
-      <label class="fld"><span>শ্রেণি</span><select id="f-cls"></select></label>
-      <label class="fld"><span>সন</span><select id="f-year"></select></label>
-    </div>
-  </section>
-
   <section class="actions">
     <button class="btn pri" id="b-add">শিক্ষার্থী যোগ করুন</button>
     <button class="btn" id="b-edit">তথ্য সম্পাদনা করুন</button>
@@ -38,26 +25,34 @@
     <button class="btn" id="b-hist">পূর্বের হাজিরা দেখুন</button>
   </section>
 
-  <section class="card tablecard">
-    <div id="stats" class="stats"></div>
-    <div class="legend"><span class="lg m-উ">উ</span> উপস্থিত <span class="lg m-অ">অ</span> অনুপস্থিত <span class="lg m-ছ">ছ</span> ছুটি <span class="lg hw"></span> সাপ্তাহিক ছুটি <span class="lg hg"></span> সরকারি ছুটি</div>
-    <div class="tw" id="tw"></div>
-    <div class="hint">ঘরে চাপ দিয়ে হাজিরা দিন। তারিখে চাপ দিয়ে ছুটি চিহ্নিত করুন। শিক্ষার্থীর নামে চাপ দিয়ে সংশোধন করুন।</div>
-  </section>
+  <section class="paper">
+    <h2 class="ptitle">প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের দৈনিক হাজিরা</h2>
 
-  <section class="card sign">
-    <div class="sgrid">
-      <div class="sbox">
-        <div class="sl">শ্রেণি শিক্ষক</div>
-        <input id="f-teacher" type="text" placeholder="শিক্ষকের নাম" autocomplete="off">
-        <div class="simg" id="sig-t"></div>
-        <button class="btn sm" id="b-sig-t">স্বাক্ষর দিন</button>
+    <div class="mrow">
+      <label class="mi w">বিদ্যালয়ের নাম <input id="f-school" type="text" autocomplete="off"></label>
+      <label class="mi">ইউনিয়ন <input id="f-union" type="text" autocomplete="off"></label>
+      <label class="mi">উপজেলা <input id="f-upazila" type="text" autocomplete="off"></label>
+      <label class="mi">জেলা <input id="f-district" type="text" autocomplete="off"></label>
+    </div>
+    <div class="mrow">
+      <label class="mi">মাস <select id="f-month"></select></label>
+      <label class="mi">শ্রেণি <select id="f-cls"></select></label>
+      <label class="mi">সন <select id="f-year"></select></label>
+    </div>
+
+    <div class="tw" id="tw"></div>
+
+    <div class="note">চিহ্ন: উ = উপস্থিত &nbsp; অ = অনুপস্থিত &nbsp; ছ = ছুটি। &nbsp; মাসে যে তারিখ নেই, সে ঘরে দাগ দিন।</div>
+    <div class="hint">ঘরে চাপ দিয়ে হাজিরা দিন। তারিখে চাপ দিয়ে ছুটি চিহ্নিত করুন। নামে চাপ দিয়ে সংশোধন করুন। ফাঁকা সারিতে চাপ দিলে নতুন শিক্ষার্থী যোগ হবে।</div>
+
+    <div class="sigrow">
+      <div class="sig">
+        <div class="sline">শ্রেণির শিক্ষকের স্বাক্ষর <button class="dots" id="b-sig-t" type="button"><span id="sig-t"></span></button></div>
+        <input id="f-teacher" type="text" placeholder="শিক্ষকের নাম লিখুন" autocomplete="off">
       </div>
-      <div class="sbox">
-        <div class="sl">প্রধান শিক্ষক</div>
-        <input id="f-head" type="text" placeholder="প্রধান শিক্ষকের নাম" autocomplete="off">
-        <div class="simg" id="sig-h"></div>
-        <button class="btn sm" id="b-sig-h">স্বাক্ষর দিন</button>
+      <div class="sig">
+        <div class="sline">প্রধান শিক্ষকের স্বাক্ষর <button class="dots" id="b-sig-h" type="button"><span id="sig-h"></span></button></div>
+        <input id="f-head" type="text" placeholder="প্রধান শিক্ষকের নাম লিখুন" autocomplete="off">
       </div>
     </div>
   </section>
