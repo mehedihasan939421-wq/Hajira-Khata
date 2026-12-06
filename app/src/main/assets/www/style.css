@@ -1,6 +1,7 @@
+@font-face{font-family:'SiyamRupali';src:url('fonts/SiyamRupali.ttf') format('truetype');font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{font-family:'Noto Sans Bengali','Kalpurush','SolaimanLipi',system-ui,sans-serif;background:#eef3f1;color:#1d2b27;font-size:15px;line-height:1.4}
+body{font-family:'SiyamRupali','Noto Sans Bengali','Kalpurush',system-ui,sans-serif;background:#eef3f1;color:#1d2b27;font-size:15px;line-height:1.4}
 .top{display:flex;align-items:center;gap:12px;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));background:linear-gradient(135deg,#0b6b4f,#12926b);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .logo{width:44px;height:44px;border-radius:12px;background:#fff;color:#0b6b4f;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
 .top h1{margin:0;font-size:19px}.top p{margin:0;font-size:12px;opacity:.9}
@@ -89,3 +90,4 @@ table.pt th.dh.hol-g .wl,table.pt th.dh.hol-w .wl{color:#000}
 .pen.on{background:#c62f3b;color:#fff}
 .paper.penon .tw{outline:2px solid #c62f3b}
 table.pt td.c.rd,table.pt th.dh.rd{background-image:linear-gradient(90deg,transparent calc(50% - .75px),#ee7f7f calc(50% - .75px),#ee7f7f calc(50% + .75px),transparent calc(50% + .75px))}
+input,select,textarea,button{font-family:inherit}

@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
 
     private static final String HOME = "https://appassets.androidplatform.net/assets/www/index.html";
 
+    private WebViewAssetLoader assetLoader;
     private WebView web;
     private WebView printWeb; // PDF তৈরির সময় ব্যবহৃত লুকানো WebView
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -46,7 +47,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+        assetLoader = new WebViewAssetLoader.Builder()
                 .setDomain("appassets.androidplatform.net")
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
@@ -65,7 +66,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return loader.shouldInterceptRequest(request.getUrl());
+                return assetLoader.shouldInterceptRequest(request.getUrl());
             }
 
             @Override
@@ -123,6 +124,11 @@ public class MainActivity extends Activity {
             private boolean done = false;
 
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 if (done) return;
                 done = true;
@@ -131,7 +137,7 @@ public class MainActivity extends Activity {
                     public void run() {
                         process(name, mode);
                     }
-                }, 500);
+                }, 1200);
             }
         });
         printWeb.loadDataWithBaseURL("https://appassets.androidplatform.net/", html, "text/html", "UTF-8", null);
