@@ -497,26 +497,57 @@ function setSig(who, v) {
 /* ---------- PDF / প্রিন্ট / শেয়ার ---------- */
 var PRINT_CSS = '@page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
   'body{margin:0;font-family:"Noto Sans Bengali","Kalpurush","SolaimanLipi",sans-serif;color:#000;font-size:10px}' +
-  'h1{text-align:center;font-size:17px;margin:0 0 4px}.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:11px;margin:4px 0 8px}' +
-  '.meta div{flex:0 0 auto}.meta b{border-bottom:1px dotted #000;padding:0 6px;font-weight:600}' +
-  'table.att{width:100%;border-collapse:collapse;table-layout:fixed}' +
-  'table.att th,table.att td{border:.7px solid #222;text-align:center;padding:1px 0;overflow:hidden}' +
-  'table.att thead{display:table-header-group}table.att tr{page-break-inside:avoid}' +
-  'table.att th{background:#e9eeec;font-size:9px;line-height:1.15}table.att th.dh b{display:block;font-size:10px}table.att th.dh i{display:block;font-style:normal;font-size:7.5px}' +
-  'table.att th.sm{font-size:8px;width:6.2%}table.att th.r1,table.att td.r1{width:5%}table.att th.r2,table.att td.r2{width:15%;text-align:left;padding-left:3px}' +
-  'table.att td{height:20px;font-size:10px;font-weight:700}table.att td.nm{white-space:nowrap;text-overflow:ellipsis;font-weight:600}' +
-  '.m-উ{color:#0a7a3b}.m-অ{color:#c00}.m-ছ{color:#1d4fc2}td.h-w,th.hol-w{background:#cfd4d2!important}td.h-g,th.hol-g{background:#ffd98a!important}td.x,th.x{background:#f1f1f1!important}' +
-  'tr.tot td{background:#f3f6f5;font-size:9px;height:15px}' +
-  '.sg{display:flex;justify-content:space-between;margin-top:26px;page-break-inside:avoid;font-size:12px}.sg div{text-align:center;min-width:200px}.sg img{max-height:50px;max-width:180px;display:block;margin:0 auto -4px}.sg .ln{border-top:1px solid #000;padding-top:3px;font-weight:700}.sg .nmx{min-height:16px}';
+  'h1{text-align:center;font-size:19px;margin:0 0 6px;font-weight:800}' +
+  '.meta{display:flex;gap:14px;font-size:11px;margin:5px 0;font-weight:600}.meta div{display:flex;align-items:baseline;gap:4px;white-space:nowrap}' +
+  '.meta b{flex:1;border-bottom:1px dotted #444;min-height:14px;font-weight:600;padding:0 4px;overflow:hidden}' +
+  'table.pt{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6px}' +
+  'table.pt th,table.pt td{border:.8px solid #000;text-align:center;padding:0;overflow:hidden}' +
+  'table.pt thead{display:table-header-group}table.pt tr{page-break-inside:avoid}' +
+  'table.pt th{background:#f1f1f1;font-size:8.5px;line-height:1.15;padding:2px 0}' +
+  'table.pt td{height:17px;font-size:10px;font-weight:700}table.pt td.nm{text-align:left;padding-left:4px;white-space:nowrap;font-weight:600;font-size:10px}' +
+  '.m-উ{color:#0a7a3b}.m-অ{color:#c00}.m-ছ{color:#1d4fc2}' +
+  'td.h-w,td.h-g{background:#d6d6d6}td.x{background:repeating-linear-gradient(135deg,#fff 0,#fff 2px,#999 2px,#999 3px)}' +
+  '.note{font-size:9.5px;margin:6px 0 0}.sg{display:flex;justify-content:space-between;margin-top:18px;font-size:12px;page-break-inside:avoid}' +
+  '.sb{text-align:left}.dl{display:inline-block;min-width:200px;border-bottom:1px dotted #000;text-align:center;height:34px;vertical-align:bottom;margin-left:4px}.dl img{max-height:32px;max-width:190px}.sn{margin-top:2px;font-size:11px;text-align:right;padding-right:6px}';
+function printTable() {
+  var y = info().year, m = info().month, n = daysIn(y, m), sh = sheet(false), list = sorted(), W = workDays(sh, n), d;
+  var h = '<table class="pt"><colgroup><col style="width:4.6%"><col style="width:16.5%">';
+  for (d = 1; d <= 31; d++) h += '<col style="width:1.85%">';
+  h += '<col style="width:5.3%"><col style="width:5.6%"><col style="width:5.6%"><col style="width:5.4%"></colgroup>';
+  h += '<thead><tr><th rowspan="2">রোল নং</th><th rowspan="2">শিক্ষার্থীর নাম</th><th colspan="31">মাসের তারিখ</th><th colspan="4">মাসিক হিসাব</th></tr><tr>';
+  for (d = 1; d <= 31; d++) h += '<th>' + bn(d) + '</th>';
+  h += '<th>উপস্থিত</th><th>অনুপস্থিত</th><th>মোট কার্যদিবস</th><th>উপস্থিতির হার</th></tr></thead><tbody>';
+  function dayCells(sid) {
+    var c = '';
+    for (var k = 1; k <= 31; k++) {
+      if (k > n) { c += '<td class="x"></td>'; continue; }
+      var t = holType(sh, k);
+      if (t) { c += '<td class="h-' + t + '"></td>'; continue; }
+      var mk = sid ? getMark(sh, sid, k) : '';
+      c += '<td' + (mk ? ' class="m-' + mk + '"' : '') + '>' + mk + '</td>';
+    }
+    return c;
+  }
+  list.forEach(function (s) {
+    var r = calc(sh, s.id, n);
+    h += '<tr><td>' + esc(bn(s.roll)) + '</td><td class="nm">' + esc(s.name) + '</td>' + dayCells(s.id) +
+      '<td>' + bn(r.p) + '</td><td>' + bn(r.a) + '</td><td>' + bn(W) + '</td><td>' + bn(pct(r.p, W)) + '%</td></tr>';
+  });
+  for (var i = list.length; i < 25; i++) h += '<tr><td></td><td class="nm"></td>' + dayCells(null) + '<td></td><td></td><td></td><td></td></tr>';
+  return h + '</tbody></table>';
+}
 function printDoc() {
-  var i = info(), v = function (x) { return x ? esc(x) : '...........'; };
-  var sigT = teacher().sig ? '<img src="' + teacher().sig + '">' : '<div style="height:46px"></div>';
-  var sigH = i.headSig ? '<img src="' + i.headSig + '">' : '<div style="height:46px"></div>';
+  var i = info(), v = function (x) { return x ? esc(x) : ''; };
+  var sigT = teacher().sig ? '<img src="' + teacher().sig + '">' : '';
+  var sigH = i.headSig ? '<img src="' + i.headSig + '">' : '';
   return '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>হাজিরা খাতা</title><style>' + PRINT_CSS + '</style></head><body>' +
-    '<h1>দৈনিক হাজিরা খাতা</h1><div class="meta"><div>বিদ্যালয়ের নাম: <b>' + v(i.school) + '</b></div><div>ইউনিয়ন: <b>' + v(i.union) + '</b></div><div>উপজেলা: <b>' + v(i.upazila) + '</b></div><div>জেলা: <b>' + v(i.district) + '</b></div>' +
-    '<div>মাস: <b>' + MONTHS[i.month] + '</b></div><div>শ্রেণি: <b>' + CLASSES[i.cls] + '</b></div><div>সন: <b>' + bn(i.year) + '</b></div></div>' +
-    tableHtml(true) +
-    '<div class="sg"><div>' + sigT + '<div class="nmx">' + esc(teacher().name) + '</div><div class="ln">শ্রেণি শিক্ষক</div></div><div>' + sigH + '<div class="nmx">' + esc(i.head) + '</div><div class="ln">প্রধান শিক্ষক</div></div></div></body></html>';
+    '<h1>প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের দৈনিক হাজিরা</h1>' +
+    '<div class="meta"><div style="flex:2.4">বিদ্যালয়ের নাম <b>' + v(i.school) + '</b></div><div style="flex:1.2">ইউনিয়ন <b>' + v(i.union) + '</b></div><div style="flex:1.2">উপজেলা <b>' + v(i.upazila) + '</b></div><div style="flex:1.2">জেলা <b>' + v(i.district) + '</b></div></div>' +
+    '<div class="meta"><div style="flex:1">মাস <b>' + MONTHS[i.month] + '</b></div><div style="flex:1">শ্রেণি <b>' + CLASSES[i.cls] + '</b></div><div style="flex:1">সন <b>' + bn(i.year) + '</b></div></div>' +
+    printTable() +
+    '<div class="note">চিহ্ন: উ = উপস্থিত &nbsp; অ = অনুপস্থিত &nbsp; ছ = ছুটি। &nbsp; মাসে যে তারিখ নেই, সে ঘরে দাগ দিন। ছুটির দিন ধূসর রঙে চিহ্নিত।</div>' +
+    '<div class="sg"><div class="sb">শ্রেণির শিক্ষকের স্বাক্ষর<span class="dl">' + sigT + '</span><div class="sn">' + esc(teacher().name) + '</div></div>' +
+    '<div class="sb">প্রধান শিক্ষকের স্বাক্ষর<span class="dl">' + sigH + '</span><div class="sn">' + esc(i.head) + '</div></div></div></body></html>';
 }
 function fileName() {
   var i = info(), mm = String(i.month + 1); if (mm.length < 2) mm = '0' + mm;
