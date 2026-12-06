@@ -124,9 +124,10 @@ function markAll(day, overwrite) {
 }
 
 /* ---------- হাজিরা টেবিল (স্ক্রিন ও PDF উভয়ের জন্য এক ছাঁচ) ---------- */
-function regTable(screen) {
+function regTable(screen, part) {
   var y = info().year, m = info().month, n = daysIn(y, m), sh = sheet(false), list = sorted(), W = workDays(sh, n), d;
   var h = '<table class="pt' + (screen ? ' scr' : '') + '">';
+  var rowsOut = [], headHtml = '';
   if (!screen) {
     h += '<colgroup><col style="width:4.6%"><col style="width:16.5%">';
     for (d = 1; d <= 31; d++) h += '<col style="width:1.85%">';
@@ -139,6 +140,7 @@ function regTable(screen) {
     h += '<th class="dh' + (t ? ' hol-' + t : '') + (t && sh.red && sh.red[d] ? ' rd' : '') + '" data-d="' + d + '">' + bn(d) + '<span class="wl">' + WD[new Date(y, m, d).getDay()] + '</span></th>';
   }
   h += '<th class="sm">উপস্থিত</th><th class="sm">অনুপস্থিত</th><th class="sm">মোট কার্যদিবস</th><th class="sm">উপস্থিতির হার</th></tr></thead><tbody>';
+  headHtml = h;
   function dayCells(sid) {
     var c = '';
     for (var k = 1; k <= 31; k++) {
@@ -152,13 +154,14 @@ function regTable(screen) {
   }
   list.forEach(function (s) {
     var r = calc(sh, s.id, n);
-    h += '<tr><td class="r1">' + esc(bn(s.roll)) + '</td><td class="r2 nm"' + (screen ? ' data-sid="' + s.id + '"' : '') + '>' + esc(s.name) + '</td>' + dayCells(s.id) +
-      '<td class="s">' + bn(r.p) + '</td><td class="s">' + bn(r.a) + '</td><td class="s">' + bn(W) + '</td><td class="s">' + bn(pct(r.p, W)) + '%</td></tr>';
+    rowsOut.push('<tr><td class="r1">' + esc(bn(s.roll)) + '</td><td class="r2 nm"' + (screen ? ' data-sid="' + s.id + '"' : '') + '>' + esc(s.name) + '</td>' + dayCells(s.id) +
+      '<td class="s">' + bn(r.p) + '</td><td class="s">' + bn(r.a) + '</td><td class="s">' + bn(W) + '</td><td class="s">' + bn(pct(r.p, W)) + '%</td></tr>');
   });
   for (var i = list.length; i < 25; i++) {
-    h += '<tr><td class="r1 blank"' + (screen ? ' data-add="1"' : '') + '></td><td class="r2 blank"' + (screen ? ' data-add="1"' : '') + '></td>' + dayCells(null) + '<td class="s"></td><td class="s"></td><td class="s"></td><td class="s"></td></tr>';
+    rowsOut.push('<tr><td class="r1 blank"' + (screen ? ' data-add="1"' : '') + '></td><td class="r2 blank"' + (screen ? ' data-add="1"' : '') + '></td>' + dayCells(null) + '<td class="s"></td><td class="s"></td><td class="s"></td><td class="s"></td></tr>');
   }
-  return h + '</tbody></table>';
+  if (part === 'parts') return { cols: headHtml.replace(/<table[^>]*>/, ''), rows: rowsOut };
+  return h + rowsOut.join('') + '</tbody></table>';
 }
 
 /* ---------- রেন্ডার ---------- */
@@ -566,7 +569,8 @@ function setSig(who, v) {
 /* ---------- PDF / প্রিন্ট / শেয়ার ---------- */
 var FONT_URL = new URL('fonts/Kalpurush.ttf', location.href).href;
 var PRINT_CSS = '@page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-  'body{margin:0;font-family:"KalpurushPDF","Noto Sans Bengali",sans-serif;color:#000;font-size:10px;padding:5mm 11mm 0}' +
+  'body{margin:0;font-family:"KalpurushPDF","Noto Sans Bengali",sans-serif;color:#000;font-size:10px}' +
+  '.pg{width:297mm;height:208mm;padding:9mm 11mm 9mm;overflow:hidden;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}' +
   'h1{text-align:center;font-size:19px;margin:0 0 6px;font-weight:800}' +
   '.meta{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;font-size:11px;margin:5px 0;font-weight:600}.meta div{white-space:nowrap}.meta div.g{flex:1 1 auto;display:flex;align-items:baseline;gap:4px}' +
   '.meta b{display:inline-block;border-bottom:1px dotted #444;min-height:14px;font-weight:400;padding:0 6px;max-width:100%}.meta b:empty{min-width:90px}.meta div.g b{flex:none;white-space:normal;min-width:0;overflow-wrap:anywhere}.meta.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 20px}.meta.g3 div.g{flex:none;min-width:0}' +
@@ -583,15 +587,28 @@ function printDoc() {
   var i = info(), v = function (x) { return x ? esc(x) : ''; };
   var sigT = teacher().sig ? '<img src="' + teacher().sig + '">' : '';
   var sigH = i.headSig ? '<img src="' + i.headSig + '">' : '';
-  return '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>হাজিরা খাতা</title><style>@font-face{font-family:KalpurushPDF;src:url("' + FONT_URL + '")}' + PRINT_CSS + '</style></head><body>' +
-    '<h1>প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের দৈনিক হাজিরা</h1>' +
+  var head = '<h1>প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের দৈনিক হাজিরা</h1>' +
     '<div class="meta"><div class="g">বিদ্যালয়ের নাম <b>' + v(i.school) + '</b></div></div>' +
     '<div class="meta g3"><div class="g">ইউনিয়ন <b>' + v(i.union) + '</b></div><div class="g">উপজেলা <b>' + v(i.upazila) + '</b></div><div class="g">জেলা <b>' + v(i.district) + '</b></div></div>' +
-    '<div class="meta"><div>মাস <b>' + MONTHS[i.month] + '</b></div><div>শ্রেণি <b>' + esc(roomName(i.cls)) + '</b></div><div>সন <b>' + bn(i.year) + ' ইং</b></div></div>' +
-    regTable(false) +
-    '<div class="note">চিহ্ন: উ = উপস্থিত &nbsp; অ = অনুপস্থিত &nbsp; ছ = ছুটি। &nbsp; মাসে যে তারিখ নেই, সে ঘরে দাগ দিন। ছুটির দিন ধূসর রঙে চিহ্নিত।</div>' +
+    '<div class="meta"><div>মাস <b>' + MONTHS[i.month] + '</b></div><div>শ্রেণি <b>' + esc(roomName(i.cls)) + '</b></div><div>সন <b>' + bn(i.year) + ' ইং</b></div></div>';
+  var foot = '<div class="note">চিহ্ন: উ = উপস্থিত &nbsp; অ = অনুপস্থিত &nbsp; ছ = ছুটি। &nbsp; মাসে যে তারিখ নেই, সে ঘরে দাগ দিন। ছুটির দিন ধূসর রঙে চিহ্নিত।</div>' +
     '<div class="sg"><div class="sb">শ্রেণির শিক্ষকের স্বাক্ষর<span class="dl">' + sigT + '</span><div class="sn">' + esc(teacher().name) + '</div></div>' +
-    '<div class="sb">প্রধান শিক্ষকের স্বাক্ষর<span class="dl">' + sigH + '</span><div class="sn">' + esc(i.head) + '</div></div></div></body></html>';
+    '<div class="sb">প্রধান শিক্ষকের স্বাক্ষর<span class="dl">' + sigH + '</span><div class="sn">' + esc(i.head) + '</div></div></div>';
+  var t = regTable(false, 'parts'), rows = t.rows;
+  // প্রতি পাতায় কত সারি ধরবে (পাতার ওপর-নিচে ফাঁকা বাদ দিয়ে)
+  var CAP1 = 30, CAPN = 38, CAP_SIG1 = 27, CAP_SIGN = 33;
+  var pages = [], pos = 0, first = true;
+  while (true) {
+    var left = rows.length - pos, cap = first ? CAP1 : CAPN, capSig = first ? CAP_SIG1 : CAP_SIGN;
+    if (left <= capSig) { pages.push({ rows: rows.slice(pos), first: first, sig: true }); break; }
+    if (left <= cap) { pages.push({ rows: rows.slice(pos), first: first, sig: false }); pos = rows.length; first = false; pages.push({ rows: [], first: false, sig: true, only: true }); break; }
+    pages.push({ rows: rows.slice(pos, pos + cap), first: first, sig: false }); pos += cap; first = false;
+  }
+  var body = pages.map(function (pg) {
+    var inner = (pg.first ? head : '') + (pg.only ? '' : '<table class="pt">' + t.cols + pg.rows.join('') + '</tbody></table>') + (pg.sig ? foot : '');
+    return '<div class="pg">' + inner + '</div>';
+  }).join('');
+  return '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>হাজিরা খাতা</title><style>@font-face{font-family:KalpurushPDF;src:url("' + FONT_URL + '")}' + PRINT_CSS + '</style></head><body>' + body + '</body></html>';
 }
 function fileName() {
   var i = info(), mm = String(i.month + 1); if (mm.length < 2) mm = '0' + mm;
