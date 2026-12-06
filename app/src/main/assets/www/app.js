@@ -122,7 +122,7 @@ function regTable(screen) {
   for (d = 1; d <= 31; d++) {
     if (d > n) { h += '<th class="dh x">' + bn(d) + '<span class="wl">&nbsp;</span></th>'; continue; }
     var t = holType(sh, d);
-    h += '<th class="dh' + (t ? ' hol-' + t : '') + '" data-d="' + d + '">' + bn(d) + '<span class="wl">' + WD[new Date(y, m, d).getDay()] + '</span></th>';
+    h += '<th class="dh' + (t ? ' hol-' + t : '') + (t && sh.red && sh.red[d] ? ' rd' : '') + '" data-d="' + d + '">' + bn(d) + '<span class="wl">' + WD[new Date(y, m, d).getDay()] + '</span></th>';
   }
   h += '<th class="sm">উপস্থিত</th><th class="sm">অনুপস্থিত</th><th class="sm">মোট কার্যদিবস</th><th class="sm">উপস্থিতির হার</th></tr></thead><tbody>';
   function dayCells(sid) {
@@ -130,7 +130,7 @@ function regTable(screen) {
     for (var k = 1; k <= 31; k++) {
       if (k > n) { c += '<td class="c x"></td>'; continue; }
       var t = holType(sh, k);
-      if (t) { c += '<td class="c h-' + t + '"></td>'; continue; }
+      if (t) { c += '<td class="c h-' + t + (sh.red && sh.red[k] ? ' rd' : '') + '"' + (screen ? ' data-hd="' + k + '"' : '') + '></td>'; continue; }
       var mk = sid ? getMark(sh, sid, k) : '';
       c += '<td class="c' + (mk ? ' m-' + mk : '') + '"' + (screen && sid ? ' data-s="' + sid + '" data-d="' + k + '"' : '') + '>' + mk + '</td>';
     }
@@ -220,7 +220,26 @@ function pop(anchor, items) {
 document.addEventListener('click', function (ev) { if (!ev.target.closest('.pop')) closePop(); }, true);
 
 /* ---------- হাজিরার ঘর ও তারিখ ---------- */
+var penMode = false;
+function toggleRed(d) {
+  var sh = sheet(true); sh.red = sh.red || {};
+  if (sh.red[d]) delete sh.red[d]; else sh.red[d] = 1;
+  save(); render();
+}
+$('#b-pen').onclick = function () {
+  penMode = !penMode;
+  this.classList.toggle('on', penMode);
+  $('.paper').classList.toggle('penon', penMode);
+  toast(penMode ? 'পেন্সিল চালু: বন্ধের তারিখে চাপ দিলে লাল দাগ পড়বে' : 'পেন্সিল বন্ধ');
+};
 $('#tw').addEventListener('click', function (ev) {
+  if (penMode) {
+    var tdp = ev.target.closest('td[data-hd]'), thp = ev.target.closest('th.dh[data-d]');
+    var dd = tdp ? +tdp.getAttribute('data-hd') : (thp ? +thp.getAttribute('data-d') : 0);
+    if (!dd) { toast('পেন্সিল চালু আছে। বন্ধের তারিখে চাপ দিন'); return; }
+    if (!holType(sheet(false), dd)) { toast('এটি বন্ধের দিন নয়', 'err'); return; }
+    toggleRed(dd); return;
+  }
   var td = ev.target.closest('td.c[data-s]');
   if (td) {
     var sid = td.getAttribute('data-s'), d = +td.getAttribute('data-d'), cur = getMark(sheet(false), sid, d);
@@ -257,6 +276,7 @@ function setHol(day, v) {
   var sh = sheet(true), wd = new Date(info().year, info().month, day).getDay(), isW = (wd === 5 || wd === 6);
   if (v === 'w' && isW) delete sh.hol[day]; else sh.hol[day] = v;
   if (v === 'n' && !isW) delete sh.hol[day];
+  if (!holType(sh, day) && sh.red) delete sh.red[day];
   save(); render();
 }
 
@@ -491,12 +511,12 @@ function setSig(who, v) {
 var PRINT_CSS = '@page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
   'body{margin:0;font-family:"Noto Sans Bengali","Kalpurush","SolaimanLipi",sans-serif;color:#000;font-size:10px;padding:10mm 11mm 6mm}' +
   'h1{text-align:center;font-size:19px;margin:0 0 6px;font-weight:800}' +
-  '.meta{display:flex;gap:14px;font-size:11px;margin:5px 0;font-weight:600}.meta div{display:flex;align-items:baseline;gap:4px;white-space:nowrap}' +
-  '.meta b{flex:1;border-bottom:1px dotted #444;min-height:14px;font-weight:600;padding:0 4px;overflow:hidden}' +
+  '.meta{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;font-size:11px;margin:5px 0;font-weight:600}.meta div{white-space:nowrap}.meta div.g{flex:1 1 auto;display:flex;align-items:baseline;gap:4px}' +
+  '.meta b{display:inline-block;border-bottom:1px dotted #444;min-height:14px;min-width:80px;font-weight:600;padding:0 6px}.meta div.g b{flex:1;white-space:normal}' +
   'table.pt{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6px}' +
   'table.pt th,table.pt td{border:.8px solid #000;text-align:center;padding:0;overflow:hidden}' +
   'table.pt thead{display:table-header-group}table.pt tr{page-break-inside:avoid}' +
-  'table.pt th{background:#f1f1f1;font-size:8.5px;line-height:1.15;padding:2px 0}.wl{display:block;font-size:7px;font-weight:600}' +
+  'table.pt th{background:#f1f1f1;font-size:8.5px;line-height:1.15;padding:2px 0}.wl{display:block;font-size:7px;font-weight:600}td.rd,th.rd{background-image:linear-gradient(90deg,transparent calc(50% - 1px),#d00 calc(50% - 1px),#d00 calc(50% + 1px),transparent calc(50% + 1px))!important}' +
   'table.pt td{height:17px;font-size:10px;font-weight:700}table.pt td.r2{text-align:left;padding-left:4px}table.pt td.nm{text-align:left;padding-left:4px;white-space:nowrap;font-weight:600;font-size:10px}' +
   '.m-উ{color:#0a7a3b}.m-অ{color:#c00}.m-ছ{color:#1d4fc2}' +
   'td.h-w,td.h-g{background:#d6d6d6}td.x{background:repeating-linear-gradient(135deg,#fff 0,#fff 2px,#999 2px,#999 3px)}' +
@@ -508,8 +528,8 @@ function printDoc() {
   var sigH = i.headSig ? '<img src="' + i.headSig + '">' : '';
   return '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>হাজিরা খাতা</title><style>' + PRINT_CSS + '</style></head><body>' +
     '<h1>প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের দৈনিক হাজিরা</h1>' +
-    '<div class="meta"><div style="flex:2.4">বিদ্যালয়ের নাম <b>' + v(i.school) + '</b></div><div style="flex:1.2">ইউনিয়ন <b>' + v(i.union) + '</b></div><div style="flex:1.2">উপজেলা <b>' + v(i.upazila) + '</b></div><div style="flex:1.2">জেলা <b>' + v(i.district) + '</b></div></div>' +
-    '<div class="meta"><div style="flex:1">মাস <b>' + MONTHS[i.month] + '</b></div><div style="flex:1">শ্রেণি <b>' + CLASSES[i.cls] + '</b></div><div style="flex:1">সন <b>' + bn(i.year) + '</b></div></div>' +
+    '<div class="meta"><div class="g">বিদ্যালয়ের নাম <b>' + v(i.school) + '</b></div><div>ইউনিয়ন <b>' + v(i.union) + '</b></div><div>উপজেলা <b>' + v(i.upazila) + '</b></div><div>জেলা <b>' + v(i.district) + '</b></div></div>' +
+    '<div class="meta"><div>মাস <b>' + MONTHS[i.month] + '</b></div><div>শ্রেণি <b>' + CLASSES[i.cls] + '</b></div><div>সন <b>' + bn(i.year) + '</b></div></div>' +
     regTable(false) +
     '<div class="note">চিহ্ন: উ = উপস্থিত &nbsp; অ = অনুপস্থিত &nbsp; ছ = ছুটি। &nbsp; মাসে যে তারিখ নেই, সে ঘরে দাগ দিন। ছুটির দিন ধূসর রঙে চিহ্নিত।</div>' +
     '<div class="sg"><div class="sb">শ্রেণির শিক্ষকের স্বাক্ষর<span class="dl">' + sigT + '</span><div class="sn">' + esc(teacher().name) + '</div></div>' +
