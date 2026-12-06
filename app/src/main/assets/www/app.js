@@ -21,8 +21,8 @@ var now = new Date();
 /* ---------- তথ্য ---------- */
 function def() {
   return {
-    info: { school: '', union: '', upazila: '', district: '', month: now.getMonth(), year: now.getFullYear(), cls: 1, head: '', headSig: '' },
-    students: {}, teachers: {}, sheets: {}
+    info: { school: '', union: '', upazila: '', district: '', month: now.getMonth(), year: now.getFullYear(), cls: '1', head: '', headSig: '' },
+    students: {}, teachers: {}, sheets: {}, rooms: []
   };
 }
 function load() {
@@ -30,7 +30,8 @@ function load() {
     var r = localStorage.getItem(KEY);
     if (r) {
       var d = JSON.parse(r), b = def();
-      return { info: Object.assign(b.info, d.info || {}), students: d.students || {}, teachers: d.teachers || {}, sheets: d.sheets || {} };
+      var inf = Object.assign(b.info, d.info || {}); inf.cls = String(inf.cls);
+      return { info: inf, students: d.students || {}, teachers: d.teachers || {}, sheets: d.sheets || {}, rooms: d.rooms || [] };
     }
   } catch (e) { }
   return def();
@@ -41,6 +42,19 @@ function save(quiet) {
   catch (e) { toast('সেভ করা যায়নি! ফোনের স্টোরেজ পূর্ণ হতে পারে।', 'err'); return false; }
 }
 function info() { return data.info; }
+// খাতা/কক্ষ: ০–৫ হলো সাধারণ শ্রেণি; নিজের খোলা কক্ষের আইডি 'r…'
+function allRooms() {
+  var r = CLASSES.map(function (c, i) { return { id: String(i), cls: i, name: '' }; });
+  (data.rooms || []).forEach(function (x) { r.push(x); });
+  return r;
+}
+function getRoom(id) {
+  id = String(id);
+  var a = allRooms();
+  for (var k = 0; k < a.length; k++) if (a[k].id === id) return a[k];
+  return { id: id, cls: 1, name: '' };
+}
+function roomName(id) { var r = getRoom(id); return CLASSES[r.cls] + (r.name ? ' (' + r.name + ')' : ''); }
 function daysIn(y, m) { return new Date(y, m + 1, 0).getDate(); }
 function skey() { return info().year + '-' + info().month + '-' + info().cls; }
 function sheet(create) {
@@ -155,7 +169,7 @@ function render() {
   var i = info();
   ['school', 'union', 'upazila', 'district'].forEach(function (k) { if ($('#f-' + k).value !== i[k]) $('#f-' + k).value = i[k]; });
   fillSelect($('#f-month'), MONTHS.map(function (m, x) { return [x, m]; }), i.month);
-  fillSelect($('#f-cls'), CLASSES.map(function (c, x) { return [x, c]; }), i.cls);
+  fillSelect($('#f-cls'), allRooms().map(function (r) { return [r.id, roomName(r.id)]; }), i.cls);
   var ys = [];
   for (var y = now.getFullYear() - 6; y <= now.getFullYear() + 6; y++) ys.push(y);
   if (ys.indexOf(i.year) < 0) ys.push(i.year);
@@ -285,7 +299,7 @@ function setHol(day, v) {
   $('#f-' + k).addEventListener('input', function () { info()[k] = this.value; save(); });
 });
 $('#f-month').onchange = function () { info().month = +this.value; save(); render(); };
-$('#f-cls').onchange = function () { info().cls = +this.value; save(); render(); };
+$('#f-cls').onchange = function () { info().cls = this.value; save(); render(); };
 $('#f-year').onchange = function () { info().year = +this.value; save(); render(); };
 $('#f-teacher').addEventListener('input', function () { teacher().name = this.value; save(); });
 $('#f-head').addEventListener('input', function () { info().head = this.value; save(); });
@@ -299,7 +313,7 @@ function addStudentModal() {
     '<label>শিক্ষার্থীর নাম</label><input id="a-name" type="text" placeholder="নাম লিখুন" autocomplete="off">' +
     '<label>অথবা একসাথে অনেক শিক্ষার্থী (প্রতি লাইনে একজন: রোল নাম)</label>' +
     '<textarea id="a-bulk" placeholder="১ রহিম উদ্দিন&#10;২ ফাতেমা খাতুন"></textarea>' +
-    '<div class="note">শ্রেণি: ' + esc(CLASSES[info().cls]) + '। রোল না লিখলে নিজে থেকে পরের রোল বসবে।</div>';
+    '<div class="note">শ্রেণি: ' + esc(roomName(info().cls)) + '। রোল না লিখলে নিজে থেকে পরের রোল বসবে।</div>';
   modal('শিক্ষার্থী যোগ করুন', body, [
     { t: 'সম্পন্ন', c: '', fn: function () { render(); } },
     { t: 'যোগ করুন', c: 'pri', fn: function (m) {
@@ -353,7 +367,7 @@ function removeStudent(id) {
   save();
 }
 function manageStudents() {
-  var m = modal('শিক্ষার্থীর তথ্য সম্পাদনা (' + CLASSES[info().cls] + ' শ্রেণি)', '', [
+  var m = modal('শিক্ষার্থীর তথ্য সম্পাদনা (' + roomName(info().cls) + ')', '', [
     { t: 'শিক্ষার্থী যোগ করুন', c: '', fn: function () { addStudentModal(); } },
     { t: 'বন্ধ করুন', c: 'pri' }
   ], { onClose: render });
@@ -452,15 +466,15 @@ function history() {
     var items = Object.keys(data.sheets).map(function (k) {
       var p = k.split('-'), sh = data.sheets[k], marked = {};
       Object.keys(sh.att || {}).forEach(function (sid) { Object.keys(sh.att[sid]).forEach(function (d) { marked[d] = 1; }); });
-      return { k: k, y: +p[0], mo: +p[1], c: +p[2], days: Object.keys(marked).length, st: (data.students[p[2]] || []).length, hol: Object.keys(sh.hol || {}).length };
-    }).filter(function (x) { return (x.days || x.hol) && (fc === 'all' || x.c === +fc) && (fy === 'all' || x.y === +fy); })
+      return { k: k, y: +p[0], mo: +p[1], c: p[2], days: Object.keys(marked).length, st: (data.students[p[2]] || []).length, hol: Object.keys(sh.hol || {}).length };
+    }).filter(function (x) { return (x.days || x.hol) && (fc === 'all' || x.c === fc) && (fy === 'all' || x.y === +fy); })
       .sort(function (a, b) { return b.y - a.y || b.mo - a.mo || a.c - b.c; });
     var ys = {}; Object.keys(data.sheets).forEach(function (k) { ys[k.split('-')[0]] = 1; });
-    var h = '<div class="row"><select id="h-c"><option value="all">সব শ্রেণি</option>' + CLASSES.map(function (c, i) { return '<option value="' + i + '"' + (String(i) === fc ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' +
+    var h = '<div class="row"><select id="h-c"><option value="all">সব শ্রেণি</option>' + allRooms().map(function (r) { return '<option value="' + r.id + '"' + (r.id === fc ? ' selected' : '') + '>' + esc(roomName(r.id)) + '</option>'; }).join('') + '</select>' +
       '<select id="h-y"><option value="all">সব সন</option>' + Object.keys(ys).sort().reverse().map(function (y) { return '<option value="' + y + '"' + (y === fy ? ' selected' : '') + '>' + bn(y) + '</option>'; }).join('') + '</select></div>';
     h += items.length ? items.map(function (x) {
-      return '<div class="hrow"><div class="hi" data-o="' + x.k + '"><b>' + MONTHS[x.mo] + ' ' + bn(x.y) + ' — ' + CLASSES[x.c] + ' শ্রেণি</b><span>হাজিরা দেওয়া হয়েছে ' + bn(x.days) + ' দিন • শিক্ষার্থী ' + bn(x.st) + ' জন</span></div>' +
-        '<button class="btn sm blue" data-o="' + x.k + '">খুলুন</button><button class="btn sm red" data-x="' + x.k + '">মুছুন</button></div>';
+      return '<div class="hrow"><div class="hi" data-o="' + x.k + '"><b>' + MONTHS[x.mo] + ' ' + bn(x.y) + ' — ' + esc(roomName(x.c)) + ' শ্রেণি</b><span>হাজিরা দেওয়া হয়েছে ' + bn(x.days) + ' দিন • শিক্ষার্থী ' + bn(x.st) + ' জন</span></div>' +
+        '<button class="btn sm blue" data-o="' + x.k + '">খুলে সম্পাদনা</button><button class="btn sm red" data-x="' + x.k + '">মুছুন</button></div>';
     }).join('') : '<div class="empty">কোনো সংরক্ষিত হাজিরা পাওয়া যায়নি।</div>';
     m.body.innerHTML = h;
     $('#h-c', m.body).onchange = function () { fc = this.value; draw(); };
@@ -468,7 +482,7 @@ function history() {
     Array.prototype.forEach.call(m.body.querySelectorAll('[data-o]'), function (b) {
       b.onclick = function () {
         var p = b.getAttribute('data-o').split('-');
-        info().year = +p[0]; info().month = +p[1]; info().cls = +p[2]; save(); render(); m.close();
+        info().year = +p[0]; info().month = +p[1]; info().cls = p[2]; save(); render(); m.close();
       };
     });
     Array.prototype.forEach.call(m.body.querySelectorAll('[data-x]'), function (b) {
@@ -479,6 +493,48 @@ function history() {
     });
   }
   draw();
+}
+
+/* ---------- নতুন হাজিরা খুলুন (একাধিক শ্রেণিকক্ষ / নতুন মাস) ---------- */
+function newSheet() {
+  var i = info(), cur = getRoom(i.cls), ys = [], y;
+  for (y = now.getFullYear() - 6; y <= now.getFullYear() + 6; y++) ys.push(y);
+  if (ys.indexOf(i.year) < 0) ys.push(i.year);
+  var opt = function (v, t, sel) { return '<option value="' + v + '"' + (sel ? ' selected' : '') + '>' + esc(t) + '</option>'; };
+  var srcOpts = opt('', 'কপি করব না', false);
+  allRooms().forEach(function (r) {
+    var n = (data.students[r.id] || []).length;
+    if (n) srcOpts += opt(r.id, roomName(r.id) + ' (' + bn(n) + ' জন)', r.id === String(i.cls));
+  });
+  var body = '<label>শ্রেণি</label><select id="n-cls">' + CLASSES.map(function (c, x) { return opt(x, c, x === cur.cls); }).join('') + '</select>' +
+    '<label>শাখা / কক্ষের নাম (না থাকলে খালি রাখুন)</label><input id="n-name" type="text" placeholder="যেমন: ক শাখা, সকাল শিফট" autocomplete="off">' +
+    '<label>মাস</label><select id="n-m">' + MONTHS.map(function (m, x) { return opt(x, m, x === i.month); }).join('') + '</select>' +
+    '<label>সন</label><select id="n-y">' + ys.map(function (v) { return opt(v, bn(v), v === i.year); }).join('') + '</select>' +
+    '<label>শিক্ষার্থীর তালিকা কপি করুন</label><select id="n-src">' + srcOpts + '</select>' +
+    '<div class="note">একই শ্রেণি ও শাখার খাতা আগে থাকলে সেটিই খুলবে। শিক্ষকের নাম ও স্বাক্ষর বর্তমান খাতা থেকে নেওয়া হবে, পরে বদলানো যাবে।</div>';
+  modal('নতুন হাজিরা খুলুন', body, [
+    { t: 'বাতিল', c: '' },
+    { t: 'খুলুন', c: 'pri', fn: function (m) {
+      var cls = +$('#n-cls', m.el).value, name = $('#n-name', m.el).value.trim(), mo = +$('#n-m', m.el).value, yr = +$('#n-y', m.el).value, src = $('#n-src', m.el).value;
+      var room = null, made = false;
+      allRooms().forEach(function (r) { if (r.cls === cls && (r.name || '') === name) room = r; });
+      if (!room) {
+        room = { id: 'r' + Date.now().toString(36), cls: cls, name: name };
+        if (!data.rooms) data.rooms = [];
+        data.rooms.push(room); made = true;
+      }
+      var copied = 0;
+      if (src && src !== room.id && !(data.students[room.id] || []).length) {
+        data.students[room.id] = (data.students[src] || []).map(function (s) { return { id: uid(), roll: s.roll, name: s.name }; });
+        copied = data.students[room.id].length;
+      }
+      var ct = data.teachers[i.cls];
+      if (ct && !(data.teachers[room.id] && data.teachers[room.id].name)) data.teachers[room.id] = { name: ct.name, sig: ct.sig };
+      info().cls = room.id; info().month = mo; info().year = yr;
+      save(); render();
+      toast((made ? 'নতুন খাতা খোলা হয়েছে: ' : 'খাতা খোলা হয়েছে: ') + roomName(room.id) + (copied ? ' • ' + bn(copied) + ' জন শিক্ষার্থী কপি হয়েছে' : ''));
+    } }
+  ]);
 }
 
 /* ---------- ডিজিটাল স্বাক্ষর ---------- */
@@ -508,9 +564,9 @@ function setSig(who, v) {
 }
 
 /* ---------- PDF / প্রিন্ট / শেয়ার ---------- */
-var FONT_URL = new URL('fonts/SiyamRupali.ttf', location.href).href;
+var FONT_URL = new URL('fonts/Kalpurush.ttf', location.href).href;
 var PRINT_CSS = '@page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-  'body{margin:0;font-family:"SiyamRupali","Noto Sans Bengali","Kalpurush",sans-serif;color:#000;font-size:10px;padding:10mm 11mm 6mm}' +
+  'body{margin:0;font-family:"KalpurushPDF","Noto Sans Bengali",sans-serif;color:#000;font-size:10px;padding:5mm 11mm 0}' +
   'h1{text-align:center;font-size:19px;margin:0 0 6px;font-weight:800}' +
   '.meta{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;font-size:11px;margin:5px 0;font-weight:600}.meta div{white-space:nowrap}.meta div.g{flex:1 1 auto;display:flex;align-items:baseline;gap:4px}' +
   '.meta b{display:inline-block;border-bottom:1px dotted #444;min-height:14px;font-weight:400;padding:0 6px;max-width:100%}.meta b:empty{min-width:90px}.meta div.g b{flex:none;white-space:normal;min-width:0;overflow-wrap:anywhere}.meta.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 20px}.meta.g3 div.g{flex:none;min-width:0}' +
@@ -518,20 +574,20 @@ var PRINT_CSS = '@page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webki
   'table.pt th,table.pt td{border:.8px solid #000;text-align:center;padding:0;overflow:hidden}' +
   'table.pt thead{display:table-header-group}table.pt tr{page-break-inside:avoid}' +
   'table.pt th{background:#f1f1f1;font-size:8.5px;line-height:1.15;padding:2px 0}.wl{display:block;font-size:7px;font-weight:600}td.rd,th.rd{background-image:linear-gradient(90deg,transparent calc(50% - .75px),#ee7f7f calc(50% - .75px),#ee7f7f calc(50% + .75px),transparent calc(50% + .75px))!important}' +
-  'table.pt td{height:17px;font-size:10px;font-weight:400}table.pt td.r2{text-align:left;padding-left:4px}table.pt td.nm{text-align:left;padding-left:4px;white-space:nowrap;font-weight:400;font-size:10px}' +
+  'table.pt td{height:16px;font-size:10px;font-weight:400}table.pt td.r2{text-align:left;padding-left:4px}table.pt td.nm{text-align:left;padding-left:4px;white-space:nowrap;font-weight:400;font-size:10px}' +
   '.m-উ{color:#3a9d62}.m-অ{color:#e25b5b}.m-ছ{color:#5b86d6}' +
   'td.h-w,td.h-g{background:#d6d6d6}td.x{background:repeating-linear-gradient(135deg,#fff 0,#fff 2px,#999 2px,#999 3px)}' +
-  '.note{font-size:9.5px;margin:6px 0 0}.sg{display:flex;justify-content:space-between;margin-top:18px;font-size:12px;page-break-inside:avoid}' +
+  '.note{font-size:9.5px;margin:6px 0 0}.sg{display:flex;justify-content:space-between;margin-top:12px;font-size:12px;page-break-inside:avoid}' +
   '.sb{display:grid;grid-template-columns:auto 200px;column-gap:4px;align-items:end}.dl{display:inline-block;min-width:200px;border-bottom:1px dotted #000;text-align:center;height:34px;vertical-align:bottom;margin-left:0}.dl img{max-height:32px;max-width:190px}.sn{grid-column:2;margin-top:3px;font-size:11px;text-align:center}';
 function printDoc() {
   var i = info(), v = function (x) { return x ? esc(x) : ''; };
   var sigT = teacher().sig ? '<img src="' + teacher().sig + '">' : '';
   var sigH = i.headSig ? '<img src="' + i.headSig + '">' : '';
-  return '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>হাজিরা খাতা</title><style>@font-face{font-family:SiyamRupali;src:url("' + FONT_URL + '")}' + PRINT_CSS + '</style></head><body>' +
+  return '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>হাজিরা খাতা</title><style>@font-face{font-family:KalpurushPDF;src:url("' + FONT_URL + '")}' + PRINT_CSS + '</style></head><body>' +
     '<h1>প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের দৈনিক হাজিরা</h1>' +
     '<div class="meta"><div class="g">বিদ্যালয়ের নাম <b>' + v(i.school) + '</b></div></div>' +
     '<div class="meta g3"><div class="g">ইউনিয়ন <b>' + v(i.union) + '</b></div><div class="g">উপজেলা <b>' + v(i.upazila) + '</b></div><div class="g">জেলা <b>' + v(i.district) + '</b></div></div>' +
-    '<div class="meta"><div>মাস <b>' + MONTHS[i.month] + '</b></div><div>শ্রেণি <b>' + CLASSES[i.cls] + '</b></div><div>সন <b>' + bn(i.year) + ' ইং</b></div></div>' +
+    '<div class="meta"><div>মাস <b>' + MONTHS[i.month] + '</b></div><div>শ্রেণি <b>' + esc(roomName(i.cls)) + '</b></div><div>সন <b>' + bn(i.year) + ' ইং</b></div></div>' +
     regTable(false) +
     '<div class="note">চিহ্ন: উ = উপস্থিত &nbsp; অ = অনুপস্থিত &nbsp; ছ = ছুটি। &nbsp; মাসে যে তারিখ নেই, সে ঘরে দাগ দিন। ছুটির দিন ধূসর রঙে চিহ্নিত।</div>' +
     '<div class="sg"><div class="sb">শ্রেণির শিক্ষকের স্বাক্ষর<span class="dl">' + sigT + '</span><div class="sn">' + esc(teacher().name) + '</div></div>' +
@@ -539,7 +595,7 @@ function printDoc() {
 }
 function fileName() {
   var i = info(), mm = String(i.month + 1); if (mm.length < 2) mm = '0' + mm;
-  return 'Hajira_Class' + i.cls + '_' + i.year + '-' + mm;
+  return 'Hajira_Class' + (/^\d+$/.test(i.cls) ? i.cls : getRoom(i.cls).cls + '_' + i.cls) + '_' + i.year + '-' + mm;
 }
 function exportPdf(mode) {
   if (!studs().length) { toast('আগে শিক্ষার্থী যোগ করুন', 'err'); return; }
@@ -548,7 +604,7 @@ function exportPdf(mode) {
   window.__lastPrint = { html: html, name: fileName(), mode: mode };
   if (window.Android && window.Android.exportPdf) { window.Android.exportPdf(html, fileName(), mode); return; }
   if (mode === 'share' && navigator.share) {
-    navigator.share({ title: 'হাজিরা খাতা', text: MONTHS[info().month] + ' ' + bn(info().year) + ' — ' + CLASSES[info().cls] + ' শ্রেণির হাজিরা' }).catch(function () { });
+    navigator.share({ title: 'হাজিরা খাতা', text: MONTHS[info().month] + ' ' + bn(info().year) + ' — ' + roomName(info().cls) + ' শ্রেণির হাজিরা' }).catch(function () { });
     return;
   }
   var w = window.open('', '_blank');
@@ -557,6 +613,7 @@ function exportPdf(mode) {
 }
 
 /* ---------- বাটন ---------- */
+$('#b-new').onclick = newSheet;
 $('#b-add').onclick = addStudentModal;
 $('#b-edit').onclick = manageStudents;
 $('#b-day').onclick = dayEntry;
