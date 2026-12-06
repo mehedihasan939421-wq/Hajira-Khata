@@ -512,11 +512,11 @@ var PRINT_CSS = '@page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webki
   'body{margin:0;font-family:"Noto Sans Bengali","Kalpurush","SolaimanLipi",sans-serif;color:#000;font-size:10px;padding:10mm 11mm 6mm}' +
   'h1{text-align:center;font-size:19px;margin:0 0 6px;font-weight:800}' +
   '.meta{display:flex;flex-wrap:wrap;gap:5px 18px;align-items:baseline;font-size:11px;margin:5px 0;font-weight:600}.meta div{white-space:nowrap}.meta div.g{flex:1 1 auto;display:flex;align-items:baseline;gap:4px}' +
-  '.meta b{display:inline-block;border-bottom:1px dotted #444;min-height:14px;min-width:80px;font-weight:600;padding:0 6px}.meta div.g b{flex:1;white-space:normal}' +
+  '.meta b{display:inline-block;border-bottom:1px dotted #444;min-height:14px;min-width:80px;font-weight:600;padding:0 6px}.meta div.g b{flex:1;white-space:normal;min-width:0;overflow-wrap:anywhere}.meta.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 20px}.meta.g3 div.g{flex:none;min-width:0}' +
   'table.pt{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:6px}' +
   'table.pt th,table.pt td{border:.8px solid #000;text-align:center;padding:0;overflow:hidden}' +
   'table.pt thead{display:table-header-group}table.pt tr{page-break-inside:avoid}' +
-  'table.pt th{background:#f1f1f1;font-size:8.5px;line-height:1.15;padding:2px 0}.wl{display:block;font-size:7px;font-weight:600}td.rd,th.rd{background-image:linear-gradient(90deg,transparent calc(50% - 1px),#d00 calc(50% - 1px),#d00 calc(50% + 1px),transparent calc(50% + 1px))!important}' +
+  'table.pt th{background:#f1f1f1;font-size:8.5px;line-height:1.15;padding:2px 0}.wl{display:block;font-size:7px;font-weight:600}td.rd,th.rd{background-image:linear-gradient(90deg,transparent calc(50% - .75px),#ee7f7f calc(50% - .75px),#ee7f7f calc(50% + .75px),transparent calc(50% + .75px))!important}' +
   'table.pt td{height:17px;font-size:10px;font-weight:700}table.pt td.r2{text-align:left;padding-left:4px}table.pt td.nm{text-align:left;padding-left:4px;white-space:nowrap;font-weight:600;font-size:10px}' +
   '.m-উ{color:#0a7a3b}.m-অ{color:#c00}.m-ছ{color:#1d4fc2}' +
   'td.h-w,td.h-g{background:#d6d6d6}td.x{background:repeating-linear-gradient(135deg,#fff 0,#fff 2px,#999 2px,#999 3px)}' +
@@ -529,7 +529,7 @@ function printDoc() {
   return '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>হাজিরা খাতা</title><style>' + PRINT_CSS + '</style></head><body>' +
     '<h1>প্রাথমিক বিদ্যালয়ের শিক্ষার্থীদের দৈনিক হাজিরা</h1>' +
     '<div class="meta"><div class="g">বিদ্যালয়ের নাম <b>' + v(i.school) + '</b></div></div>' +
-    '<div class="meta"><div class="g">ইউনিয়ন <b>' + v(i.union) + '</b></div><div class="g">উপজেলা <b>' + v(i.upazila) + '</b></div><div class="g">জেলা <b>' + v(i.district) + '</b></div></div>' +
+    '<div class="meta g3"><div class="g">ইউনিয়ন <b>' + v(i.union) + '</b></div><div class="g">উপজেলা <b>' + v(i.upazila) + '</b></div><div class="g">জেলা <b>' + v(i.district) + '</b></div></div>' +
     '<div class="meta"><div>মাস <b>' + MONTHS[i.month] + '</b></div><div>শ্রেণি <b>' + CLASSES[i.cls] + '</b></div><div>সন <b>' + bn(i.year) + ' ইং</b></div></div>' +
     regTable(false) +
     '<div class="note">চিহ্ন: উ = উপস্থিত &nbsp; অ = অনুপস্থিত &nbsp; ছ = ছুটি। &nbsp; মাসে যে তারিখ নেই, সে ঘরে দাগ দিন। ছুটির দিন ধূসর রঙে চিহ্নিত।</div>' +
