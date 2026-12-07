@@ -71,8 +71,15 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                // অ্যাপের বাইরের কোনো লিংক খুলবে না
-                return !request.getUrl().getHost().equals("appassets.androidplatform.net");
+                // অ্যাপের নিজের পাতা অ্যাপেই খুলবে; হোয়াটসঅ্যাপ, ফোন, ই-মেইল ইত্যাদি লিংক বাইরের অ্যাপে খুলবে
+                Uri u = request.getUrl();
+                if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, u));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "লিংকটি খোলা যায়নি", Toast.LENGTH_SHORT).show();
+                }
+                return true;
             }
         });
         web.addJavascriptInterface(new Bridge(), "Android");

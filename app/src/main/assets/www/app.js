@@ -679,8 +679,20 @@ $('#b-sig-h').onclick = function () { sigModal('h'); };
 window.addEventListener('pagehide', function () { save(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden) save(); });
 
+/* ---------- মেনু (ডেভেলপার পরিচিতি) ---------- */
+function drawer(open) {
+  $('#drawer').classList.toggle('open', open);
+  $('#drawerBd').classList.toggle('open', open);
+  $('#drawer').setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open) { var db = $('#drawer .db'); if (db) db.scrollTop = 0; }
+}
+$('#b-menu').onclick = function () { drawer(true); };
+$('#b-menu-x').onclick = function () { drawer(false); };
+$('#drawerBd').onclick = function () { drawer(false); };
+
 // অ্যান্ড্রয়েডের ব্যাক বাটনের জন্য
 window.handleBack = function () {
+  if ($('#drawer').classList.contains('open')) { drawer(false); return true; }
   if ($('.pop')) { closePop(); return true; }
   var bd = document.querySelectorAll('.backdrop');
   if (bd.length) { var last = bd[bd.length - 1]; var x = last.querySelector('.x'); if (x) x.click(); else last.remove(); return true; }
