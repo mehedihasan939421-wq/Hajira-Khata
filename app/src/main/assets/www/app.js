@@ -602,27 +602,35 @@ function PAGINATE() {
       var t = document.createElement('table'); t.className = 'pt';
       t.appendChild(colsC.cloneNode(true)); t.appendChild(theadC.cloneNode(true));
       var tb = document.createElement('tbody'); t.appendChild(tb); pg.appendChild(t);
-      return { pg: pg, tb: tb };
+      var o = { pg: pg, tb: tb }; pagesArr.push(o);
+      return o;
     }
     function fits(pg) {
       var lim = pg.getBoundingClientRect().bottom - parseFloat(getComputedStyle(pg).paddingBottom) - 1;
       return pg.lastElementChild.getBoundingClientRect().bottom <= lim;
     }
+    var pagesArr = [];
     var cur = mk(true);
     rows.forEach(function (r) {
       cur.tb.appendChild(r);
       if (!fits(cur.pg) && cur.tb.children.length > 1) { cur.tb.removeChild(r); cur = mk(false); cur.tb.appendChild(r); }
     });
+    // শেষ পাতায় ন্যূনতম ২ জন শিক্ষার্থী রাখা (একাধিক পাতা হলে)
+    if (pagesArr.length > 1 && cur.tb.children.length < 2) {
+      var prev = pagesArr[pagesArr.length - 2];
+      if (prev.tb.children.length > 1) { var mv = prev.tb.lastElementChild; prev.tb.removeChild(mv); cur.tb.insertBefore(mv, cur.tb.firstChild); }
+    }
     cur.pg.appendChild(foot);
     if (!fits(cur.pg)) {
       cur.pg.removeChild(foot);
-      var n = Math.min(3, cur.tb.children.length - 1), moved = [];
+      // স্বাক্ষরের জায়গা না হলে ২ জন শিক্ষার্থীকে নিয়ে স্বাক্ষরসহ পরের পাতায়
+      var n = Math.min(2, cur.tb.children.length - 1), moved = [];
       for (var k = 0; k < n; k++) { var l = cur.tb.lastElementChild; cur.tb.removeChild(l); moved.unshift(l); }
       if (n > 0) { cur = mk(false); moved.forEach(function (r) { cur.tb.appendChild(r); }); cur.pg.appendChild(foot); }
       else { page().appendChild(foot); }
     }
-    // ফাঁকা সারি: শেষ পাতার বাকি জায়গায় যতটা ধরে ততটাই (স্বাক্ষরসহ), বেশি হলে কোনো ফাঁকা সারি নয়
-    if (cur.tb) {
+    // ফাঁকা সারি: শুধু এক পাতার খাতায়, বাকি জায়গায় যতটা ধরে ততটাই; একাধিক পাতা হলে কোনো ফাঁকা সারি নয়
+    if (pagesArr.length === 1 && cur.tb) {
       for (var q = 0; q < blanks.length; q++) {
         cur.tb.appendChild(blanks[q]);
         if (!fits(cur.pg)) { cur.tb.removeChild(blanks[q]); break; }
