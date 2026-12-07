@@ -686,12 +686,20 @@ function drawer(open) {
   $('#drawer').setAttribute('aria-hidden', open ? 'false' : 'true');
   if (open) { var db = $('#drawer .db'); if (db) db.scrollTop = 0; }
 }
+function viewer(open) {
+  $('#lb').classList.toggle('open', open);
+  $('#lb').setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open) { var sc = $('#lb .lbs'); if (sc) sc.scrollTop = 0; }
+}
+$('#b-photo').onclick = function () { viewer(true); };
+$('#b-lb-x').onclick = function () { viewer(false); };
 $('#b-menu').onclick = function () { drawer(true); };
 $('#b-menu-x').onclick = function () { drawer(false); };
 $('#drawerBd').onclick = function () { drawer(false); };
 
 // অ্যান্ড্রয়েডের ব্যাক বাটনের জন্য
 window.handleBack = function () {
+  if ($('#lb').classList.contains('open')) { viewer(false); return true; }
   if ($('#drawer').classList.contains('open')) { drawer(false); return true; }
   if ($('.pop')) { closePop(); return true; }
   var bd = document.querySelectorAll('.backdrop');

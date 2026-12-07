@@ -17,6 +17,14 @@
   <button class="menubtn" id="b-menu" type="button" aria-label="মেনু"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M3 6h18v2.4H3zM3 10.8h18v2.4H3zM3 15.6h18V18H3z"/></svg></button>
 </header>
 
+<div class="lb" id="lb" aria-hidden="true">
+  <div class="lbh"><b>ছবি ও আইডি কার্ড</b><button class="dx" id="b-lb-x" type="button" aria-label="বন্ধ করুন">✕</button></div>
+  <div class="lbs">
+    <img class="lbfull" src="img/developer_full.jpg" alt="মোঃ মেহেদী হাসান">
+    <div class="lbcap">আইডি কার্ড (বড় করে)</div>
+    <img class="lbcard" src="img/id_card.jpg" alt="আইডি কার্ড">
+  </div>
+</div>
 <div class="drawer-bd" id="drawerBd"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="dh"><b>মেনু</b><button class="dx" id="b-menu-x" type="button" aria-label="বন্ধ করুন">✕</button></div>
@@ -24,7 +32,8 @@
     <div class="dev">
       <h2>👨‍💻 ডেভেলপার পরিচিতি</h2>
       <div class="rule"></div>
-      <div class="avatar"><img src="img/developer.jpg" alt="মোঃ মেহেদী হাসান"></div>
+      <button class="avatar" id="b-photo" type="button" aria-label="ছবি ও আইডি কার্ড বড় করে দেখুন"><img src="img/developer.jpg" alt="মোঃ মেহেদী হাসান"></button>
+      <div class="photohint">ছবিতে চাপ দিয়ে আইডি কার্ড বড় করে দেখুন</div>
       <div class="dname">মোঃ মেহেদী হাসান</div>
       <div class="dsub">বর্তমান: সৌদি আরব প্রবাসী</div>
       <div class="dsec">📍 স্থায়ী ঠিকানা</div>
