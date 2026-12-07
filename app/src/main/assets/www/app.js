@@ -588,7 +588,9 @@ function PAGINATE() {
   var flow = document.getElementById('flow');
   var head = flow.querySelector('.hd'), tbl = flow.querySelector('table.pt'), foot = flow.querySelector('.ft');
   var colsC = tbl.querySelector('colgroup').cloneNode(true), theadC = tbl.querySelector('thead').cloneNode(true);
-  var rows = [].slice.call(tbl.querySelectorAll('tbody tr'));
+  var allRows = [].slice.call(tbl.querySelectorAll('tbody tr'));
+  var rows = allRows.filter(function (r) { return !r.querySelector('td.blank'); });
+  var blanks = allRows.filter(function (r) { return r.querySelector('td.blank'); });
   var started = false;
   function go() {
     if (started) return; started = true;
@@ -618,6 +620,13 @@ function PAGINATE() {
       for (var k = 0; k < n; k++) { var l = cur.tb.lastElementChild; cur.tb.removeChild(l); moved.unshift(l); }
       if (n > 0) { cur = mk(false); moved.forEach(function (r) { cur.tb.appendChild(r); }); cur.pg.appendChild(foot); }
       else { page().appendChild(foot); }
+    }
+    // ফাঁকা সারি: শেষ পাতার বাকি জায়গায় যতটা ধরে ততটাই (স্বাক্ষরসহ), বেশি হলে কোনো ফাঁকা সারি নয়
+    if (cur.tb) {
+      for (var q = 0; q < blanks.length; q++) {
+        cur.tb.appendChild(blanks[q]);
+        if (!fits(cur.pg)) { cur.tb.removeChild(blanks[q]); break; }
+      }
     }
     document.body.setAttribute('data-ready', '1');
   }
