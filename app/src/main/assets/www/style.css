@@ -120,3 +120,5 @@ a.wa:active{background:#167a42}
 .dgoal{font-size:13px;color:#51655f;margin-top:10px;line-height:1.6}
 
 .dwarn{flex:none;margin:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:3px solid #c62f3b;background:#fff5f5;color:#b3202c;font-weight:800;font-size:14px;text-align:center}
+
+.pen.del{right:auto;left:8px}

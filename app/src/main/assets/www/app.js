@@ -691,6 +691,33 @@ $('#b-save').onclick = function () {
 $('#b-pdf').onclick = function () { exportPdf('download'); };
 $('#b-print').onclick = function () { exportPdf('print'); };
 $('#b-share').onclick = function () { exportPdf('share'); };
+/* ---------- এই পাতা মুছুন ---------- */
+function deletePage() {
+  var i = info(), id = String(i.cls), custom = id.charAt(0) === 'r';
+  var nm = roomName(id) + ' — ' + MONTHS[i.month] + ' ' + bn(i.year);
+  var body = '<p style="font-size:16px;margin:6px 0"><b>' + esc(nm) + '</b></p>' +
+    '<p style="font-size:14px;margin:6px 0;color:#555">কোনটি মুছবেন বেছে নিন। মুছলে আর ফেরানো যাবে না।</p>';
+  var m = modal('এই পাতা মুছুন', body, [{ t: 'বাতিল', c: '' }]);
+  var add = function (t, fn) {
+    var b = document.createElement('button'); b.className = 'btn red'; b.style.cssText = 'display:block;width:100%;margin:8px 0'; b.textContent = t;
+    b.onclick = function () { m.close(); fn(); };
+    m.body.appendChild(b);
+  };
+  add('শুধু এই মাসের হাজিরা মুছুন', function () {
+    confirmBox('এই মাসের সব হাজিরা, ছুটির দাগ মুছে যাবে। শিক্ষার্থীর তালিকা থাকবে। মুছবেন?', function () {
+      delete data.sheets[skey()]; save(); render(); toast('এই মাসের হাজিরা মুছে ফেলা হয়েছে');
+    }, 'মুছে ফেলুন');
+  });
+  add(custom ? 'এই কক্ষ/খাতা পুরো মুছুন' : 'এই শ্রেণির সব তথ্য মুছুন', function () {
+    confirmBox((custom ? 'এই কক্ষের শিক্ষার্থী, শিক্ষক, সব মাসের হাজিরা পুরো মুছে যাবে। ' : 'এই শ্রেণির শিক্ষার্থী, শিক্ষক, সব মাসের হাজিরা মুছে যাবে। ') + 'নিশ্চিত?', function () {
+      Object.keys(data.sheets).forEach(function (k) { var p = k.split('-'); if (p.slice(2).join('-') === id) delete data.sheets[k]; });
+      delete data.students[id]; delete data.teachers[id];
+      if (custom) { data.rooms = (data.rooms || []).filter(function (r) { return r.id !== id; }); info().cls = '1'; }
+      save(); render(); toast('মুছে ফেলা হয়েছে');
+    }, 'পুরো মুছুন');
+  });
+}
+$('#b-del').onclick = deletePage;
 $('#b-sig-t').onclick = function () { sigModal('t'); };
 $('#b-sig-h').onclick = function () { sigModal('h'); };
 window.addEventListener('pagehide', function () { save(); });
